@@ -671,6 +671,33 @@ GigaChat) запущен постоянно, то выключим запрос 
     (exec-path-from-shell-initialize))
 #+end_src
 
+Код выше цепляет только некоторые переменные среды (PATH). Код ниже
+экспортирует переменные среды из указанных в списке
+=my/load-env-files= файлов.
+
+#+begin_src emacs-lisp :tangle yes
+(use-package environ
+    :ensure t)
+
+(defcustom my/env-files nil
+  "Files with environment variables."
+  :group 'env-files
+  :type '(choice
+          (repeat :tag "List of files and directories" file)
+          (file :tag "Store list in a file\n" :value "~/.env")))
+
+(defun my/load-env-files ()
+    "Load environment variables from files in `my/env-files'."
+    (interactive)
+    (mapc (lambda (file)
+              (environ-set-file (expand-file-name file)))
+          my/env-files))
+
+(my/load-env-files)
+#+end_src
+
+Горячие клавиши описаны ниже в разделе Evil.
+
 * Evil. Режим редактирования
   :PROPERTIES:
   :ID:       cc78f980-e959-4169-b667-4b40109e08a7
@@ -893,7 +920,8 @@ GigaChat) запущен постоянно, то выключим запрос 
 
 #+begin_src emacs-lisp :tangle yes
 (my/leader-def nil 'override
-               ";" '(pp-eval-expression :which-key "Eval LISP expression"))
+               ";" '(pp-eval-expression :which-key "Eval LISP expression")
+               "e E" '(my/load-env-files :which-key "Load envs from custom"))
 #+end_src
 
 ** COMMENT Настройка поведения клавиш для evil-mode, как в Vim.
@@ -9381,6 +9409,16 @@ Opencode и других. Страница на GitHub:
 #+begin_src emacs-lisp :tangle yes
 (setopt agent-shell-display-action '(display-buffer-in-previous-window))
 #+end_src
+
+# Добавляем буфер agent-shell в текущее рабочее пространство.
+#
+# #+begin_src emacs-lisp :tangle yes
+# (defun my/append-buffer-to-perspective ()
+#     (when-let ((buffer (buffer-name)))
+#         (persp-add-buffer buffer)))
+#
+# (add-hook 'agent-shell-mode-hook 'my/append-buffer-to-perspective)
+# #+end_src
 
 Горячие клавиши.
 
