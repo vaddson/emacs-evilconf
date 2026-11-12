@@ -223,6 +223,7 @@
 - [[#удаленный-доступ-tramp][Удаленный доступ (TRAMP)]]
   - [[#клавиши-для-функций-tramp][Клавиши для функций tramp]]
   - [[#ошибка-too-many-authentication-failures][Ошибка "Too many authentication failures"]]
+  - [[#ошибка-с-названиями-файлов-в-utf-8][Ошибка с названиями файлов в UTF-8]]
 - [[#инструменты][Инструменты]]
   - [[#ielm-repl-для-emacs-lisp][Ielm. REPL для emacs-lisp]]
   - [[#eww-встроенный-в-emacs-браузер][Eww. Встроенный в Emacs браузер]]
@@ -7050,6 +7051,20 @@ ssh: "Too many authentication failures".
                                  (tramp-parse-sconfig "~/.ssh/config")))
 #+end_src
 
+** Ошибка с названиями файлов в UTF-8
+
+Начиная с coreutils 9.12, ~readlink~, ~realpath~, ~basename~,
+~dirname~ и ~du~ цитируют вывод в shell-escape стиле, если stdout -
+терминал. TRAMP запускает удалённый shell как pty, поэтому
+~file-truename~ получает имя файла в одинарных кавычках, и удалённые
+команды не находят файл.  Upstream TRAMP исправляет это через
+~QUOTING_STYLE=literal~.
+
+#+begin_src emacs-lisp :tangle yes
+(with-eval-after-load 'tramp
+  (add-to-list 'tramp-remote-process-environment "QUOTING_STYLE=literal"))
+#+end_src
+
 * Инструменты
 
 ** Ielm. REPL для emacs-lisp
@@ -12381,8 +12396,7 @@ dap-mode.
           (my/treesit-install-language-grammar
            lang
            '("https://github.com/tree-sitter/tree-sitter-typescript" "release")))
-      '(typescript
-        tsx))
+      '(typescript))
 
 (add-to-list 'major-mode-remap-alist '(typescript-mode . typescript-ts-mode))
 #+end_src
