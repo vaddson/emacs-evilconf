@@ -7062,7 +7062,7 @@ ssh: "Too many authentication failures".
 
 #+begin_src emacs-lisp :tangle yes
 (with-eval-after-load 'tramp
-  (add-to-list 'tramp-remote-process-environment "QUOTING_STYLE=literal"))
+    (add-to-list 'tramp-remote-process-environment "QUOTING_STYLE=literal"))
 #+end_src
 
 * Инструменты
@@ -9450,7 +9450,10 @@ Opencode и других. Страница на GitHub:
                "l a u" '(agent-shell-cursor-start-agent
                          :which-key "Cursor"))
 
-(define-key agent-shell-mode-map (kbd "M-RET") 'agent-shell-ui-toggle-fragment)
+(mapc (lambda (keybind)
+          (define-key agent-shell-mode-map (kbd keybind)
+              'agent-shell-ui-toggle-fragment))
+      '("M-RET" "M-<return>"))
 #+end_src
 
 Чтобы вкладки в evil-mode переключались привычными "g t", нужно
@@ -10516,16 +10519,16 @@ dumb-jump. Грепает регулярками по проекту и пока
 Пишем код для предпросмотра markdown-файлов.
 
 #+begin_src emacs-lisp :tangle yes
-;; ;; Retext
-;; (defun my/markdown-preview-file ()
-;;     "Preview a markdown file by `retext' utilite."
-;;     (interactive)
-;;     (start-process "Markdown-Preview-by-Retext"
-;;                    "*markdown-retext-preview*"
-;;                    "retext" "--preview" (buffer-file-name)))
+;; Retext
+(defun my/markdown-preview-file-retext ()
+    "Preview a markdown file by `retext' utilite."
+    (interactive)
+    (start-process "Markdown-Preview-by-Retext"
+                   "*markdown-retext-preview*"
+                   "retext" "--preview" (buffer-file-name)))
 
 ;; MarkText
-(defun my/markdown-preview-file ()
+(defun my/markdown-preview-file-marktext ()
     "Preview a markdown file by `retext' utilite."
     (interactive)
     (start-process "Markdown-Preview-by-MarkText"
@@ -10536,10 +10539,16 @@ dumb-jump. Грепает регулярками по проекту и пока
 Вешаем предпросмотр на горячие клавиши.
 
 #+begin_src emacs-lisp :tangle yes
+(my/localleader-def nil mode
+                    "p" '(:ignore t :which-key "preview"))
 (my/localleader-def nil 'markdown-mode-map
-                    "p" #'my/markdown-preview-file)
+                    "p m" #'my/markdown-preview-file-marktext)
+(my/localleader-def nil 'markdown-mode-map
+                    "p r" #'my/markdown-preview-file-retext)
 (my/localleader-def nil 'markdown-ts-mode-map
-                    "p" #'my/markdown-preview-file)
+                    "p m" #'my/markdown-preview-file-marktext)
+(my/localleader-def nil 'markdown-ts-mode-map
+                    "p r" #'my/markdown-preview-file-retext)
 #+end_src
 
 ** Asciidoc
@@ -12392,11 +12401,14 @@ dap-mode.
 Поддержка tree sitter.
 
 #+begin_src emacs-lisp :tangle yes
-(mapc (lambda (lang)
-          (my/treesit-install-language-grammar
-           lang
-           '("https://github.com/tree-sitter/tree-sitter-typescript" "release")))
-      '(typescript))
+(my/treesit-install-language-grammar
+ 'typescript
+ '("https://github.com/tree-sitter/tree-sitter-typescript"
+   "master" "typescript/src"))
+(my/treesit-install-language-grammar
+ 'tsx
+ '("https://github.com/tree-sitter/tree-sitter-typescript"
+   "master" "tsx/src"))
 
 (add-to-list 'major-mode-remap-alist '(typescript-mode . typescript-ts-mode))
 #+end_src
