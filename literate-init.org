@@ -71,6 +71,8 @@
   - [[#быстрая-работа-с-регистрами--и-][Быстрая работа с регистрами `+' и `"']]
 - [[#редактирование-текста-и-интерфейс-к-нему][Редактирование текста и интерфейс к нему]]
   - [[#общие-клавиши-для-редактирования-текста][Общие клавиши для редактирования текста]]
+  - [[#отмена-добавления-новой-строки-в-конце-файла-при-записи][Отмена добавления новой строки в конце файла при записи]]
+  - [[#клавиши-для-навигации-по-списку-tablist][Клавиши для навигации по списку tablist]]
   - [[#follow-mode---просматриваем-непрерывный-текст-в-нескольких-буферах][Follow-mode - просматриваем непрерывный текст в нескольких буферах]]
   - [[#отмена-изменений-на-основе-дерева-undo-tree][Отмена изменений на основе дерева (undo-tree)]]
   - [[#прокручивание-текста][Прокручивание текста]]
@@ -1577,6 +1579,49 @@ Find application name in my/application-name variable."
 (my/leader-def nil 'override
                "I" '(:ignore t :which-key "insert")
                "I c" 'insert-char)
+#+end_src
+
+** Отмена добавления новой строки в конце файла при записи
+
+В теории удобно, но затрудняет возможность делать файлы без пустой
+строки в конце.
+
+#+begin_src emacs-lisp :tangle yes
+(setopt mode-require-final-newline nil)
+(setopt require-final-newline nil)
+#+end_src
+
+В целом, это работает плохо, поэтому можно воспользоваться командой:
+: truncate -s -1 <путь-к-файлу>
+
+** Клавиши для навигации по списку tablist
+
+Назначим клавиши для навигации по tablist (список с колонками). Удобно
+перемещаться по колонкам (TAB) и менять их ширину (<, >).
+
+Поскольку по списку с mode-key-map так просто не пробежаться макросом
+my/evil-define-key, то определим новый макрос, который будет получать
+список mode-key-map и вставлять вызов my/evil-define-key для каждого
+из его элементов.
+
+#+begin_src emacs-lisp :tangle yes
+(defmacro my/tablist-keys (map-list)
+    `(progn ,@(mapcar (lambda (map)
+                          `(my/evil-define-key nil ,map
+                                               ">" 'tablist-enlarge-column
+                                               "<" 'tablist-shrink-column
+                                               "TAB" 'tablist-forward-column
+                                               "S-TAB" 'tablist-backward-column))
+                      map-list)))
+#+end_src
+
+Сразу позаботимся о всех режимах с tablist в этой конфигурации (под
+flychek и прочих).
+
+#+begin_src emacs-lisp :tangle yes
+(my/tablist-keys '(tablist-minor-mode-map
+                   tablist-mode-map
+                   flycheck-error-list-mode-map))
 #+end_src
 
 ** Follow-mode - просматриваем непрерывный текст в нескольких буферах
@@ -5181,6 +5226,13 @@ sudo pacman -S texlive
 \lambda, \Sigma изображаются соответстущими символами греческого
 алфавита.
 
+Чтобы экспорт формул в ODT как-то работал, выставляем значение
+=org-odt-with-latex=:
+
+#+begin_src emacs-lisp :tangle yes
+(setopt org-odt-with-latex 'dvipng)
+#+end_src
+
 ** LaTeX preview. Ручное изменение размеров формул (костыль)
 
 Размер картинки с формулой в org-mode сильно зависит от физического
@@ -7366,6 +7418,14 @@ Alt. Отменим их, а заодно освободим клавиши дв
     :ensure t)
 #+end_src
 
+Навигация по tablist.
+
+#+begin_src emacs-lisp :tangle yes
+(my/tablist-keys '(docker-container-mode-map
+                   docker-image-mode-map
+                   docker-volume-mode-map))
+#+end_src
+
 Горячие клавиши для работы с docker. Тут хватает только вызова
 основной функции, а далее по меню все понятно.
 
@@ -8285,6 +8345,17 @@ gptel-mode, в заголовок файла можно воткнуть ком�
                     "# chat-session-id: \"" (my/gptel--session-id) "\"" "\n"
                     "# eval: (gptel-mode)" "\n"
                     "# End:" "\n")))
+#+end_src
+
+Поддержка org-babel.
+
+#+begin_src emacs-lisp :tangle yes
+(use-package ob-gptel
+    :ensure t
+    :vc (:url "https://github.com/jwiegley/ob-gptel")
+    :after org)
+
+(my/--register-org-babel 'gptel)
 #+end_src
 
 Горячие клавиши.
@@ -9640,14 +9711,6 @@ diff-apply-buffer (с записью в файлах) или diff-apply-hunk (т
 (add-hook 'emacs-lisp-mode-hook
           (lambda ()
               (flycheck-mode -1)))
-#+end_src
-
-Расширение и сужение колонок в tablist-mode.
-
-#+begin_src emacs-lisp :tangle yes
-(my/evil-define-key nil 'flycheck-error-list-mode-map
-                    ">" 'tablist-enlarge-column
-                    "<" 'tablist-shrink-column)
 #+end_src
 
 ** Всегда параметр запуска отдельным инстансом

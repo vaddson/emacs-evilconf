@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name : Transclusion
+# key : _tr
+# --
+#+transclude: $0

@@ -1,6 +1,6 @@
 # -*- mode: snippet -*-
 # name: plantuml
-# key: plantuml_
+# key: _plant
 # --
 @start${1:uml}
 skinparam shadowing false

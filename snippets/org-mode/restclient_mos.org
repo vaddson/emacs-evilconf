@@ -7,7 +7,7 @@
 $0
 #+end_src
 
-#+begin_src python :var json_result=$1 :results pp :wrap export js
+#+begin_src python :var json_result=$1 :results pp :wrap export js :hidden
 def vals(container, *fields):
     return [container[field] for field in fields]
 

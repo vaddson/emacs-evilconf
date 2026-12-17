@@ -1,14 +1,14 @@
 # -*- mode: snippet -*-
 # name: plantuml
-# key: plantuml_
+# key: _plant
 # --
-#+begin_src plantuml
+#+begin_src plantuml ${3::file} $0
 @start${1:uml}
 skinparam shadowing false
 'skinparam dpi 200
 'left to right direction
 
-$0
+
 
 @end${2:uml}
 #+end_src

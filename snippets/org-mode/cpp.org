@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: _cpp
+# key: _cpp
+# --
+#+begin_src C++ :includes iostream string ${1:} :results output
+${0:std::cout << "Hello!";}
+#+end_src

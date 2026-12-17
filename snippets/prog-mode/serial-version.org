@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name : Serial version
+# key : _sver
+# --
+-`(format "%dL" (random 1000000000000000000))`$0

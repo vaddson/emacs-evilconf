@@ -2,6 +2,6 @@
 # name: _src
 # key: _src
 # --
-#+begin_src ${1:}
+#+begin_src ${1:} ${2::eval no}
 $0
 #+end_src

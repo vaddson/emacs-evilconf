@@ -1,0 +1,24 @@
+# -*- mode: snippet -*-
+# name: matplotlib
+# key: _mpl
+# --
+import matplotlib.pyplot as plt
+
+x = ["a", "b", "c"]
+y = [1, 3, 2]
+
+# plt.clf()  # Clear plot.
+# plt.ioff()  # Use with plt.savefig().
+plt.grid()
+
+plt.plot(x, y, color='black', marker='o', label='any data')
+
+# plt.tick_params(axis='both', which='major', labelsize=8)
+# plt.xticks(rotation=90)
+# plt.gcf().axes[0].yaxis.get_major_formatter().set_scientific(False)
+# plt.yscale("log")
+plt.tight_layout()
+plt.legend()
+
+# plt.savefig(out_file)  # Use wuth plt.ioff().
+plt.show()
